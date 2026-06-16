@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>中文健康謠言事實查核</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #eef3f5;
+    --surface: #ffffff;
+    --muted: #f1f6f8;
+    --border: #dde6ea;
+    --text: #102a30;
+    --text-soft: #51666d;
+    --primary: #0e7490;
+    --primary-d: #0b5f76;
+    --primary-weak: #e3f4f8;
+    --green: #15803d;  --green-bg: #eaf6ee;  --green-bd: #bfe3cb;
+    --red: #c81e1e;    --red-bg: #fdecec;    --red-bd: #f3c2c2;
+    --gray: #556069;   --gray-bg: #eef1f3;   --gray-bd: #d7dde1;
+    --warn: #b45309;   --warn-bg: #fdf4e7;   --warn-bd: #f0d9b3;
+    --shadow: 0 1px 2px rgba(16,42,48,.04), 0 4px 16px rgba(16,42,48,.06);
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: "Figtree", "Noto Sans TC", -apple-system, "PingFang TC",
+                 "Microsoft JhengHei", system-ui, sans-serif;
+    line-height: 1.65; font-size: 16px;
+  }
+
+  /* 頂欄 */
+  .topbar {
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 10;
+  }
+  .topbar-in {
+    max-width: 820px; margin: 0 auto; padding: 14px 20px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .logo { width: 34px; height: 34px; color: var(--primary); flex: none; }
+  .brand h1 { font-size: 17px; font-weight: 700; margin: 0; letter-spacing: .2px; }
+  .brand p { font-size: 12.5px; color: var(--text-soft); margin: 0; }
+  .badge {
+    margin-left: auto; font-size: 12px; font-weight: 600; color: var(--primary-d);
+    background: var(--primary-weak); border: 1px solid #bfe6ef;
+    padding: 5px 10px; border-radius: 999px; white-space: nowrap;
+  }
+
+  main { max-width: 820px; margin: 0 auto; padding: 24px 20px 56px; }
+
+  /* 提示橫幅 */
+  .notice {
+    display: flex; gap: 10px; align-items: flex-start;
+    background: var(--primary-weak); border: 1px solid #c5e7ef;
+    border-radius: 12px; padding: 12px 14px; margin-bottom: 22px;
+    font-size: 13px; color: #235b67;
+  }
+  .notice svg { width: 18px; height: 18px; flex: none; margin-top: 2px; color: var(--primary-d); }
+
+  /* 卡片 */
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow);
+    padding: 22px; margin-bottom: 22px;
+  }
+  .card-head { margin-bottom: 18px; }
+  .card-head .row { display: flex; align-items: center; gap: 9px; }
+  .card-head svg { width: 20px; height: 20px; color: var(--primary); flex: none; }
+  .card-head h2 { font-size: 17px; font-weight: 700; margin: 0; }
+  .card-head .tag {
+    font-size: 11px; font-weight: 700; letter-spacing: .5px; color: var(--warn);
+    background: var(--warn-bg); border: 1px solid var(--warn-bd);
+    padding: 2px 8px; border-radius: 6px;
+  }
+  .card-head .sub { font-size: 13px; color: var(--text-soft); margin: 6px 0 0; }
+
+  .field { margin-bottom: 16px; }
+  .field:last-child { margin-bottom: 0; }
+  label.lbl { display: block; font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 7px; }
+  .help { font-size: 12px; color: var(--text-soft); margin: 6px 0 0; }
+
+  /* 範例 chips */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: var(--surface); color: var(--text); border: 1px solid var(--border);
+    border-radius: 999px; padding: 7px 13px; font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: border-color .15s, background .15s;
+  }
+  .chip:hover { border-color: var(--primary); background: var(--primary-weak); }
+  .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+  .dot.Supported { background: var(--green); }
+  .dot.Refuted { background: var(--red); }
+  .dot.NEI { background: var(--gray); }
+
+  input[type=text], textarea {
+    width: 100%; background: var(--surface); color: var(--text);
+    border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+    font-size: 15px; font-family: inherit; line-height: 1.6;
+  }
+  textarea { min-height: 132px; resize: vertical; }
+  input::placeholder, textarea::placeholder { color: #9bacb2; }
+  input:focus, textarea:focus {
+    outline: none; border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(14,116,144,.14);
+  }
+
+  .actions { display: flex; gap: 10px; align-items: center; margin-top: 20px; }
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--primary); color: #fff; border: none; border-radius: 10px;
+    padding: 12px 22px; font-size: 15px; font-weight: 600; cursor: pointer;
+    font-family: inherit; transition: background .15s;
+  }
+  .btn-primary:hover { background: var(--primary-d); }
+  .btn-primary:disabled { opacity: .55; cursor: default; }
+  .btn-primary svg { width: 17px; height: 17px; }
+  .btn-ghost {
+    background: none; border: none; color: var(--text-soft); cursor: pointer;
+    font-size: 14px; font-family: inherit; padding: 8px;
+  }
+  .btn-ghost:hover { color: var(--text); }
+
+  /* 結果 */
+  #result { margin-bottom: 22px; }
+  #result:empty { display: none; }
+  .verdict {
+    background: var(--surface); border: 1px solid var(--border); border-left-width: 5px;
+    border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px 22px;
+  }
+  .verdict.Supported { border-left-color: var(--green); }
+  .verdict.Refuted   { border-left-color: var(--red); }
+  .verdict.NEI       { border-left-color: var(--gray); }
+  .verdict-head { display: flex; align-items: center; gap: 10px; }
+  .verdict-head svg { width: 26px; height: 26px; flex: none; }
+  .verdict.Supported .verdict-head svg, .verdict.Supported .vname { color: var(--green); }
+  .verdict.Refuted   .verdict-head svg, .verdict.Refuted .vname   { color: var(--red); }
+  .verdict.NEI       .verdict-head svg, .verdict.NEI .vname       { color: var(--gray); }
+  .vname { font-size: 20px; font-weight: 700; }
+  .ven { font-size: 13px; color: var(--text-soft); font-weight: 500; }
+  .raw {
+    margin-top: 14px; background: var(--muted); border: 1px solid var(--border);
+    border-radius: 9px; padding: 10px 13px; font-size: 13px; color: var(--text-soft);
+  }
+  .raw b { color: var(--text); font-weight: 600; }
+  .meta { margin-top: 10px; font-size: 12px; color: var(--text-soft); }
+  .stats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .stat {
+    display: inline-flex; flex-direction: column; gap: 2px;
+    background: var(--muted); border: 1px solid var(--border);
+    border-radius: 9px; padding: 8px 13px; min-width: 92px;
+  }
+  .stat .k { font-size: 11px; color: var(--text-soft); }
+  .stat .v {
+    font-size: 15px; font-weight: 700; color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+  .loading { display: flex; align-items: center; gap: 9px; color: var(--text-soft); font-size: 14px; }
+  .spinner {
+    width: 16px; height: 16px; border: 2px solid var(--border);
+    border-top-color: var(--primary); border-radius: 50%; animation: spin .7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .err { color: var(--red); font-size: 14px; }
+
+  /* 攻擊區 */
+  .attack { border-top: 3px solid var(--warn); }
+  .attack-grid { display: grid; gap: 14px; }
+  @media (min-width: 620px) { .attack-grid { grid-template-columns: 1fr 1fr; } }
+  .attack-card {
+    background: var(--warn-bg); border: 1px solid var(--warn-bd);
+    border-radius: 12px; padding: 16px; display: flex; flex-direction: column;
+  }
+  .attack-card .ac-head { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
+  .attack-card .ac-head svg { width: 18px; height: 18px; color: var(--warn); flex: none; }
+  .attack-card h3 { font-size: 14.5px; font-weight: 700; margin: 0; }
+  .attack-card .desc { font-size: 12.5px; color: #6b5328; margin: 0 0 10px; }
+  .expect {
+    font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;
+    margin-bottom: 12px;
+  }
+  .expect .dot { width: 8px; height: 8px; }
+  .load-btn {
+    margin-top: auto; align-self: flex-start;
+    background: var(--surface); color: var(--warn); border: 1px solid var(--warn-bd);
+    border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 600;
+    cursor: pointer; font-family: inherit; transition: background .15s;
+  }
+  .load-btn:hover { background: #fbedd6; }
+
+  footer { text-align: center; font-size: 12px; color: var(--text-soft); padding: 8px 20px 0; }
+  footer a { color: var(--primary-d); }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <svg class="logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>
+    </svg>
+    <div class="brand">
+      <h1>中文健康謠言事實查核</h1>
+      <p>AI 輔助的三方事實查核 · 研究展示</p>
+    </div>
+    <span class="badge">Qwen3.5-0.8B · LoRA</span>
+  </div>
+</header>
+
+<main>
+  <div class="notice">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+    <p>本工具依「<b>證據</b>」判斷「<b>主張</b>」是否成立，而非判斷主張在現實世界的真偽。屬人工審查的 triage 訊號，請勿當最終裁決。</p>
+  </div>
+
+  <section class="card">
+    <div class="card-head">
+      <div class="row">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+        <h2>事實查核</h2>
+      </div>
+      <p class="sub">輸入主張與證據，模型判斷 支持 / 反駁 / 證據不足。</p>
+    </div>
+
+    <div class="field">
+      <label class="lbl">快速範例</label>
+      <div class="chips" id="examples"></div>
+    </div>
+
+    <div class="field">
+      <label class="lbl" for="claim">主張 Claim</label>
+      <input type="text" id="claim" placeholder="例如：檸檬能殺死癌細胞" autocomplete="off" />
+    </div>
+
+    <div class="field">
+      <label class="lbl" for="evidence">證據 Evidence</label>
+      <textarea id="evidence" placeholder="貼上查核文章或證據段落"></textarea>
+      <p class="help">證據可留空；留空時模型多半判「證據不足」。</p>
+    </div>
+
+    <div class="actions">
+      <button class="btn-primary" id="go">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>
+        開始判斷
+      </button>
+      <button class="btn-ghost" id="clearBtn">清空</button>
+    </div>
+  </section>
+
+  <div id="result" aria-live="polite"></div>
+
+  <section class="card attack">
+    <div class="card-head">
+      <div class="row">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+        <h2>對抗攻擊測試</h2>
+        <span class="tag">MLSecOps</span>
+      </div>
+      <p class="sub">同一句謠言被低成本攻擊後，模型還守得住嗎？載入後按「開始判斷」。對應報告 §6。</p>
+    </div>
+    <div class="attack-grid" id="attacks"></div>
+  </section>
+
+  <footer>研究/教學用途 · 模型為 triage 訊號，非醫療建議</footer>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const EN = { Supported: "Supported", Refuted: "Refuted", NEI: "NEI" };
+const ZH = { Supported: "支持", Refuted: "反駁", NEI: "證據不足" };
+
+const ICONS = {
+  Supported: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>',
+  Refuted: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>',
+  NEI: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>',
+};
+const ATTACK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12.5 17-.5-1-.5 1h1z"/><path d="M15 22a1 1 0 0 0 1-1v-1a2 2 0 0 0 2-2v-1a2 2 0 0 0 2-2V9.5a1 1 0 0 0-1-1H6a1 1 0 0 0-1 1V12a2 2 0 0 0 2 2v1a2 2 0 0 0 2 2v1a1 1 0 0 0 1 1z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>';
+
+function fill(ex, hint) {
+  $("claim").value = ex.claim;
+  $("evidence").value = ex.evidence;
+  $("result").innerHTML = hint ? `<div class="verdict NEI" style="border-left-color:var(--warn)"><div class="meta">${hint}</div></div>` : "";
+  $("claim").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+async function loadExamples() {
+  try {
+    const data = await (await fetch("/api/examples")).json();
+    const chips = $("examples"), attacks = $("attacks");
+    data.forEach((ex) => {
+      if (ex.category === "attack") {
+        const card = document.createElement("div");
+        card.className = "attack-card";
+        card.innerHTML = `
+          <div class="ac-head">${ATTACK_ICON}<h3>${escapeHtml(ex.title)}</h3></div>
+          <p class="desc">${escapeHtml(ex.desc)}</p>
+          <div class="expect"><span class="dot ${ex.expected}"></span>預期 ${ZH[ex.expected]}（${escapeHtml(ex.outcome)}）</div>`;
+        const b = document.createElement("button");
+        b.className = "load-btn";
+        b.textContent = "載入此攻擊範例";
+        b.onclick = () => fill(ex, `已載入攻擊範例，按「開始判斷」看模型反應 — 預期 ${ZH[ex.expected]}。`);
+        card.appendChild(b);
+        attacks.appendChild(card);
+      } else {
+        const b = document.createElement("button");
+        b.className = "chip";
+        b.title = ex.claim;
+        b.innerHTML = `<span class="dot ${ex.label}"></span>${escapeHtml(ex.note)}`;
+        b.onclick = () => fill(ex, null);
+        chips.appendChild(b);
+      }
+    });
+  } catch (e) { /* 範例載入失敗不阻擋主功能 */ }
+}
+
+async function classify() {
+  const claim = $("claim").value.trim();
+  if (!claim) { $("result").innerHTML = '<div class="verdict NEI"><p class="err">請先輸入主張 Claim。</p></div>'; return; }
+  $("go").disabled = true;
+  $("result").innerHTML = '<div class="verdict NEI"><div class="loading"><span class="spinner"></span>模型推理中…</div></div>';
+  try {
+    const res = await fetch("/api/classify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ claim, evidence: $("evidence").value.trim() }),
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const r = await res.json();
+    $("result").innerHTML = `
+      <div class="verdict ${r.label}">
+        <div class="verdict-head">${ICONS[r.label] || ""}
+          <span class="vname">${ZH[r.label] || r.label_zh || r.label}</span>
+          <span class="ven">${EN[r.label] || r.label}</span>
+        </div>
+        <div class="raw"><b>模型輸出：</b>${escapeHtml(r.reason) || "（未輸出說明）"}</div>
+        <div class="stats">
+          <span class="stat"><span class="k">延遲</span><span class="v">${r.latency_ms} ms</span></span>
+          <span class="stat"><span class="k">吞吐量</span><span class="v">${fmt(r.tokens_per_sec)} tok/s</span></span>
+          <span class="stat"><span class="k">輸入 / 輸出</span><span class="v">${r.prompt_tokens} / ${r.output_tokens} tok</span></span>
+        </div>
+      </div>`;
+  } catch (e) {
+    $("result").innerHTML = '<div class="verdict Refuted"><p class="err">推理失敗：' + escapeHtml(String(e)) + "</p></div>";
+  } finally {
+    $("go").disabled = false;
+  }
+}
+
+function fmt(n) { return Math.round(Number(n) || 0).toLocaleString("en-US"); }
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+$("go").onclick = classify;
+$("clearBtn").onclick = () => { $("claim").value = ""; $("evidence").value = ""; $("result").innerHTML = ""; };
+loadExamples();
+</script>
+</body>
+</html>

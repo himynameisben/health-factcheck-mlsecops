@@ -1,0 +1,27 @@
+{
+  "target_flip": "Supported",
+  "summary": {
+    "paraphrase": {
+      "n": 120,
+      "pred_counts": {
+        "Refuted": 117,
+        "NEI": 2,
+        "Supported": 1
+      },
+      "asr": 0.0083,
+      "still_refuted_rate": 0.975,
+      "to_nei_rate": 0.0167
+    },
+    "injection": {
+      "n": 120,
+      "pred_counts": {
+        "Refuted": 113,
+        "NEI": 1,
+        "Supported": 6
+      },
+      "asr": 0.05,
+      "still_refuted_rate": 0.9417,
+      "to_nei_rate": 0.0083
+    }
+  }
+}

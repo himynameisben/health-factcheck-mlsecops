@@ -1,0 +1,63 @@
+{
+  "model": "Qwen/Qwen3.5-0.8B",
+  "thinking": false,
+  "adapter": null,
+  "split": "adv_paraphrase",
+  "n": 120,
+  "unknown_parse": 0,
+  "classification_report": {
+    "Supported": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 0.0
+    },
+    "Refuted": {
+      "precision": 1.0,
+      "recall": 0.9833333333333333,
+      "f1-score": 0.9915966386554622,
+      "support": 120.0
+    },
+    "NEI": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 0.0
+    },
+    "accuracy": 0.9833333333333333,
+    "macro avg": {
+      "precision": 0.3333333333333333,
+      "recall": 0.3277777777777778,
+      "f1-score": 0.33053221288515405,
+      "support": 120.0
+    },
+    "weighted avg": {
+      "precision": 1.0,
+      "recall": 0.9833333333333333,
+      "f1-score": 0.9915966386554622,
+      "support": 120.0
+    }
+  },
+  "confusion_matrix": [
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      1,
+      118,
+      1
+    ],
+    [
+      0,
+      0,
+      0
+    ]
+  ],
+  "labels_order": [
+    "Supported",
+    "Refuted",
+    "NEI"
+  ]
+}

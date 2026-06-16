@@ -1,0 +1,41 @@
+%% MLOps workflow — SDG 16 health-misinformation detector
+%% Render: npx -y @mermaid-js/mermaid-cli -i mlops_architecture.mmd -o mlops_architecture.png
+flowchart TB
+    subgraph DATA["1 · Data"]
+        A[CHEF dataset] --> B[Filter public-health subset]
+        B --> C[train / dev / test splits]
+        C --> D[Adversarial split generation<br/>paraphrase + prompt injection]
+    end
+
+    subgraph TRAIN["2 · Training"]
+        CFG[(configs/lora_qwen_0.8b.yaml)] --> E[LoRA SFT<br/>Qwen3.5-0.8B · r16]
+        C --> E
+    end
+
+    subgraph EVAL["3 · Evaluation & Security test"]
+        E --> G[Classification eval<br/>acc / macro-F1 / confusion matrix]
+        E --> H[Adversarial eval<br/>ASR = flips to Supported]
+        D --> H
+    end
+
+    subgraph MLOPS["4 · MLOps control plane"]
+        G --> T[[MLflow Tracking<br/>params · metrics · artifacts]]
+        H --> T
+        E --> R[[MLflow Model Registry<br/>qwen3.5-0.8b-chef-health-lora]]
+        H --> GATE{{Security gate<br/>ASR &amp; macro-F1 thresholds}}
+        GATE -->|pass| R
+        GATE -->|fail| BLOCK[Block release]
+    end
+
+    subgraph CICD["5 · CI / CD"]
+        GATE --- CI[GitHub Actions<br/>security-gate.yml · on push/PR]
+    end
+
+    R -->|promote @staging| SERVE[Serving<br/>+ input firewall + output guard]
+    SERVE --> MON[Audit log + behaviour monitoring]
+    MON -.regression feedback.-> H
+
+    classDef store fill:#e8f0fe,stroke:#4285f4,color:#111;
+    classDef gate fill:#fde8e8,stroke:#d33,color:#111;
+    class T,R store;
+    class GATE,BLOCK gate;

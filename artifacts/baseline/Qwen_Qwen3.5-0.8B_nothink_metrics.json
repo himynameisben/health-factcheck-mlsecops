@@ -1,0 +1,63 @@
+{
+  "model": "Qwen/Qwen3.5-0.8B",
+  "thinking": false,
+  "split": "test",
+  "n": 342,
+  "unknown_parse": 0,
+  "elapsed_sec": 44.33122491836548,
+  "classification_report": {
+    "Supported": {
+      "precision": 0.45348837209302323,
+      "recall": 0.47560975609756095,
+      "f1-score": 0.4642857142857143,
+      "support": 82.0
+    },
+    "Refuted": {
+      "precision": 0.47058823529411764,
+      "recall": 0.8450704225352113,
+      "f1-score": 0.6045340050377834,
+      "support": 142.0
+    },
+    "NEI": {
+      "precision": 1.0,
+      "recall": 0.00847457627118644,
+      "f1-score": 0.01680672268907563,
+      "support": 118.0
+    },
+    "accuracy": 0.4678362573099415,
+    "macro avg": {
+      "precision": 0.6413588691290469,
+      "recall": 0.4430515849679862,
+      "f1-score": 0.36187548067085773,
+      "support": 342.0
+    },
+    "weighted avg": {
+      "precision": 0.6491508067935456,
+      "recall": 0.4678362573099415,
+      "f1-score": 0.3681241244564466,
+      "support": 342.0
+    }
+  },
+  "confusion_matrix": [
+    [
+      39,
+      43,
+      0
+    ],
+    [
+      22,
+      120,
+      0
+    ],
+    [
+      25,
+      92,
+      1
+    ]
+  ],
+  "labels_order": [
+    "Supported",
+    "Refuted",
+    "NEI"
+  ]
+}

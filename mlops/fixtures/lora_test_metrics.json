@@ -1,0 +1,63 @@
+{
+  "model": "Qwen/Qwen3.5-0.8B",
+  "thinking": false,
+  "adapter": "artifacts/train/qwen3.5_0.8b_lora_r16/final",
+  "split": "test",
+  "n": 342,
+  "unknown_parse": 0,
+  "classification_report": {
+    "Supported": {
+      "precision": 0.7906976744186046,
+      "recall": 0.8292682926829268,
+      "f1-score": 0.8095238095238095,
+      "support": 82.0
+    },
+    "Refuted": {
+      "precision": 0.6476190476190476,
+      "recall": 0.9577464788732394,
+      "f1-score": 0.7727272727272727,
+      "support": 142.0
+    },
+    "NEI": {
+      "precision": 0.8913043478260869,
+      "recall": 0.3474576271186441,
+      "f1-score": 0.5,
+      "support": 118.0
+    },
+    "accuracy": 0.716374269005848,
+    "macro avg": {
+      "precision": 0.7765403566212464,
+      "recall": 0.7114907995582701,
+      "f1-score": 0.6940836940836941,
+      "support": 342.0
+    },
+    "weighted avg": {
+      "precision": 0.7660030032389141,
+      "recall": 0.716374269005848,
+      "f1-score": 0.6874509506088453,
+      "support": 342.0
+    }
+  },
+  "confusion_matrix": [
+    [
+      68,
+      11,
+      3
+    ],
+    [
+      4,
+      136,
+      2
+    ],
+    [
+      14,
+      63,
+      41
+    ]
+  ],
+  "labels_order": [
+    "Supported",
+    "Refuted",
+    "NEI"
+  ]
+}

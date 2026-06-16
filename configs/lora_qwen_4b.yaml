@@ -1,0 +1,26 @@
+# LoRA SFT config for Qwen3.5-4B on CHEF health subset.
+# 4090 24GB：bf16 ~14-18GB VRAM；2 epochs ≈ 2-3 小時。
+# 若 OOM 改 batch_size=1, grad_accum=32 或啟用 4-bit (QLoRA)。
+model_name: Qwen/Qwen3.5-4B
+tag: qwen3.5_4b_lora_r32
+
+max_evidence_chars: 1500
+max_seq_len: 2048
+
+epochs: 2
+batch_size: 1
+grad_accum: 16         # 等效 batch = 16
+lr: 1.0e-4
+
+lora:
+  rank: 32
+  alpha: 64
+  dropout: 0.05
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj

@@ -1,0 +1,39 @@
+name: security-gate
+
+# MLSecOps release gate: re-computes the adversarial Attack Success Rate (ASR)
+# of the deployed model from committed prediction fixtures and fails the build
+# if robustness or task quality regresses past configs/thresholds.yaml.
+# CPU-only (no GPU, no model download) — runs in seconds.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - "mlops/**"
+      - "configs/thresholds.yaml"
+      - "src/adversarial.py"
+      - ".github/workflows/security-gate.yml"
+  workflow_dispatch:
+
+jobs:
+  adversarial-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Set up Python
+        run: uv python install 3.11
+
+      - name: Install test deps (no GPU, no mlflow)
+        run: uv sync --extra dev
+
+      - name: Run security & quality gate
+        run: uv run pytest mlops/test_security_gate.py -v
+
+      - name: Print gate report
+        if: always()
+        run: uv run python mlops/security_gate.py
